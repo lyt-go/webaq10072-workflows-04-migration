@@ -1,0 +1,1 @@
+function a(t,n){const c=new Blob([JSON.stringify(n,null,2)],{type:"application/json;charset=utf-8"}),o=URL.createObjectURL(c),e=document.createElement("a");e.href=o,e.download=t,document.body.append(e),e.click(),e.remove(),setTimeout(()=>URL.revokeObjectURL(o),1e3)}export{a as downloadJson};

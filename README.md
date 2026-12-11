@@ -78,3 +78,31 @@ npm run build
 在 **接班办理** 选择相同的值守席，领取材料并核对实际收到的正文，再办结或退回。领取后可下载内部 JSON 回执。**发布目录** 只浏览已核发版本并下载所选类别的公开清单。**回执复核** 可以打开下载的内部回执，与目录里的参照材料对照并登记结果。**交接核对** 保存上述办理动作。
 
 这些流程使用浏览器的本地资料，适合在同一浏览器内演示不同席位。下载的材料和回执可作为离线交接文件。
+
+## 双班次发布：根站点与 /second-shift/
+
+原有班次继续占用站点根地址，迁移后的新班次发布在 `/second-shift/` 前缀下，两套页面在同一浏览器、同一源下共存：
+
+| 部署 | 地址 | 角色 | 简报存储键 |
+| --- | --- | --- | --- |
+| 根站点 | `/`（工作台）、`/desk.html`（简报） | 原班次（北岭通知） | `field-bulletin`（历史键，保持不变） |
+| 前缀站点 | `/second-shift/`（工作台）、`/second-shift/desk.html`（简报） | 新班次（南坡通知） | `field-bulletin:second-shift` |
+
+要点：
+
+- 前缀构建由 `frontend/vite.prefix.config.ts` 完成，`base: '/second-shift/'`，产物在 `frontend/second-shift/`；工作台路由基址取 `import.meta.env.BASE_URL`，所以前缀工作台内的导航与异步分块全部位于 `/second-shift/assets/` 下。
+- `vite.config.ts` 中的 `secondShiftSitePlugin` 在 `vite` dev 与 `vite preview` 时把 `second-shift/`（preview 时为 `dist/second-shift/`）原样挂载到 `/second-shift`，目录与前端路由回退到前缀自己的 `index.html`；前缀页面是已构建产物，不会注入 `/@vite/client`，也不会回落到根地址的 `/src/main.ts`。
+- 简报页的“返回工作台”与工作台壳上的“编辑现场简报”都按 `location.pathname` 解析所属前缀（默认值为相对地址），前缀简报只会回到 `/second-shift/` 工作台，资源瀑布中不出现旧根地址的工作台脚本。
+- 简报键按部署前缀隔离：在前缀页保存南坡不会覆盖根地址的北岭，两边各自保存、重开。
+- 交接台账键 `inject-filter-desk:handover:v1` 与模块数据键仍按源共享（不按路径隔离）：原班在根工作台登记、修订、核发、送交的北岭版本，新班在前缀工作台的“接班办理”里领取与确认；每次领取都会把当时版本正文固化进交接回执 `receipt.body`，之后源站再更正或重新领取，已确认交接回查的仍是实领当时的正文。南坡等本班材料与北岭交接是台账中相互独立的材料/交接记录，办理一份交接不会覆盖另一份通知。
+
+常用命令（均在 `frontend/` 下）：
+
+```bash
+npm run dev            # 开发服务器（predev 会先构建前缀站点），同时提供根与 /second-shift/
+npm run build:prefix   # 仅构建 /second-shift/ 前缀产物到 second-shift/
+npm run build          # 类型检查 + 前缀构建 + 根构建 + 同步 dist/second-shift
+npm run preview        # 预览 dist（插件同样挂载 /second-shift/）
+npm run serve          # 零依赖静态服务器发布 dist，默认 127.0.0.1:5173
+```
+

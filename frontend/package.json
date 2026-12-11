@@ -4,9 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run build:prefix",
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build:prefix": "vite build --config vite.prefix.config.ts",
+    "build": "vue-tsc --noEmit && npm run build:prefix && vite build && node scripts/copy-prefix.mjs",
     "preview": "vite preview",
+    "serve": "node serve.mjs",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

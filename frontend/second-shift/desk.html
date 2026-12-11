@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>现场简报编辑台</title>
+    <script type="module" crossorigin src="/second-shift/assets/desk-Dw-rsYu7.js"></script>
+    <link rel="modulepreload" crossorigin href="/second-shift/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  </head>
+  <body>
+    <nav>
+      <a id="workbench-entry" href="./">返回工作台</a>
+    </nav>
+    <main>
+      <h1>现场简报编辑台</h1>
+      <label>简报正文<textarea id="draft"></textarea></label>
+      <button id="save">保存简报</button>
+      <article id="published" aria-label="已发布简报"></article>
+    </main>
+    <script>
+      // 简报页同时发布在根地址（原班次）与 /second-shift/（新班次）。
+      // 链接默认用相对地址 ./，这里再按当前路径把“返回工作台”固化为所属前缀，
+      // 保证前缀简报只会回到前缀下的工作台，而不是站点根地址。
+      (function () {
+        var path = window.location.pathname;
+        var prefix = path === '/second-shift' || path.indexOf('/second-shift/') === 0 ? '/second-shift' : '';
+        var entry = document.getElementById('workbench-entry');
+        if (entry) entry.setAttribute('href', prefix + '/');
+      })();
+    </script>
+  </body>
+</html>

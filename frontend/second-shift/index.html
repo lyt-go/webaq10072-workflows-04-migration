@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>注入过滤管理台</title>
+    <script type="module" crossorigin src="/second-shift/assets/app-DaJBi5zD.js"></script>
+    <link rel="modulepreload" crossorigin href="/second-shift/assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="/second-shift/assets/app-Cg7N9i_q.css">
+  </head>
+  <body>
+    <nav><a id="briefing-entry" href="/desk.html">编辑现场简报</a></nav>
+    <div id="app"></div>
+    <script>
+      // 工作台同时部署在根地址（原班次）与 /second-shift/（新班次）。
+      // 侧栏之外的简报入口按当前部署前缀解析，避免从前缀工作台跳到根地址简报。
+      (function () {
+        var path = window.location.pathname;
+        var prefix = path === '/second-shift' || path.indexOf('/second-shift/') === 0 ? '/second-shift' : '';
+        var entry = document.getElementById('briefing-entry');
+        if (entry) entry.setAttribute('href', prefix + '/desk.html');
+      })();
+    </script>
+  </body>
+</html>
